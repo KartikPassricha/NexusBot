@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NEXUS — Multifunctional Discord Bot</title>
+  <meta
+    name="description"
+    content="Meet Nexus — your all-in-one Discord companion for music, AI conversations, automatic moderation, Truth &amp; Dare games, playlists, and community utilities."
+  />
+  <meta name="theme-color" content="#060914" />
+
+  <!-- Open Graph Metadata -->
+  <meta property="og:title" content="NEXUS — One Bot. Endless Possibilities." />
+  <meta
+    property="og:description"
+    content="All-in-one Discord companion for direct-search music, AI chat, rule-based moderation, SQLite playlists, Truth &amp; Dare games, and 1-hour channel cleanup."
+  />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="Thumbnail.png" />
+
+  <link rel="icon" type="image/png" href="Thumbnail.png" />
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('nexus-theme');
+        if (saved === 'light' || saved === 'dark') {
+          document.documentElement.dataset.theme = saved;
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <!-- Ambient Mesh Background -->
+  <div class="bg-ambient" aria-hidden="true">
+    <div class="bg-orb bg-orb--purple"></div>
+    <div class="bg-orb bg-orb--blue"></div>
+    <div class="bg-orb bg-orb--cyan"></div>
+    <div class="bg-grid"></div>
+  </div>
+
+  <!-- Sticky Navigation Bar -->
+  <header id="site-header" class="site-header">
+    <div class="container nav-container">
+      <a href="#home" class="brand" aria-label="Nexus Home">
+        <img
+          src="Thumbnail.png"
+          data-brand-logo
+          alt="Nexus Discord Bot Emblem"
+          class="brand__logo"
+          width="38"
+          height="38"
+        />
+        <span class="brand__text">
+          <span class="brand__name">NEXUS</span>
+          <span class="brand__tag">DISCORD BOT</span>
+        </span>
+      </a>
+
+      <nav id="nav-menu" class="nav-links" aria-label="Primary Navigation">
+        <a href="#home" class="nav-link is-active">Home</a>
+        <a href="#features" class="nav-link">Features</a>
+        <a href="#music" class="nav-link">Music</a>
+        <a href="#ai" class="nav-link">AI</a>
+        <a href="#commands" class="nav-link">Commands</a>
+        <a href="#faq" class="nav-link">FAQ</a>
+        <a
+          href="https://discord.com/oauth2/authorize?client_id=1154773392138969210"
+          data-invite-link
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn btn--primary nav-mobile-cta"
+        >
+          Add to Discord
+        </a>
+      </nav>
+
+      <div class="nav-actions">
+        <button
+          id="theme-toggle"
+          type="button"
+          class="theme-toggle"
+          aria-pressed="false"
+          aria-label="Switch to Light Mode"
+        >
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"></path>
+          </svg>
+          <span id="theme-toggle-label" class="theme-toggle__label">Light Mode</span>
+        </button>
+
+        <a
+          href="https://discord.com/oauth2/authorize?client_id=1154773392138969210"
+          data-invite-link
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn btn--primary nav-cta"
+        >
+          <span>Add to Discord</span>
+          <svg class="btn__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M7 17L17 7M7 7h10v10"></path>
+          </svg>
+        </a>
+
+        <button
+          id="nav-toggle"
+          type="button"
+          class="hamburger"
+          aria-expanded="false"
+          aria-controls="nav-menu"
+          aria-label="Open navigation menu"
+        >
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <!-- Hero Section -->
+    <section id="home" class="hero section">
+      <div class="container hero__grid">
+        <div class="hero__copy" data-reveal>
+          <div class="hero__brand-row">
+            <img
+              src="Thumbnail.png"
+              data-brand-logo
+              alt="Nexus Logo"
+              class="hero__mini-logo"
+              width="34"
+              height="34"
+            />
+            <span class="eyebrow-badge">
+              <span class="pulse-dot" aria-hidden="true"></span>
+              MULTIFUNCTIONAL DISCORD BOT
+            </span>
+          </div>
+
+          <h1 class="hero__title">
+            One Bot. <span class="gradient-text">Endless Possibilities.</span>
+          </h1>
+
+          <p class="hero__desc">
+            Meet Nexus — your all-in-one Discord companion for music, AI conversations,
+            server moderation, games, and intelligent community management.
+          </p>
+
+          <div class="hero__actions">
+            <a
+              href="https://discord.com/oauth2/authorize?client_id=1154773392138969210"
+              data-invite-link
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn--primary btn--lg"
+            >
+              Add to Discord
+              <svg class="btn__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M5 12h14M13 5l7 7-7 7"></path>
+              </svg>
+            </a>
+            <a href="#features" class="btn btn--secondary btn--lg">Explore Features</a>
+          </div>
+
+          <ul class="hero__highlights" aria-label="Core architecture highlights">
+            <li><code>&amp;</code> Prefix + Prefix-Free Music</li>
+            <li>Interactive Reaction Placards</li>
+            <li>Per-Server SQLite Persistence</li>
+          </ul>
+        </div>
+
+        <!-- Hero Interactive Mockup -->
+        <div class="hero__visual" data-reveal>
+          <div class="discord-frame glass-card">
+            <div class="discord-frame__bar">
+              <div class="window-dots" aria-hidden="true">
+                <span></span><span></span><span></span>
+              </div>
+              <span class="discord-channel-pill"># nexus-preview</span>
+              <span class="demo-pill">Interactive UI Preview</span>
+            </div>
+
+            <div class="hero-preview-tabs" role="tablist" aria-label="Switch Hero Preview Card">
+              <button
+                type="button"
+                class="preview-tab is-active"
+                role="tab"
+                aria-selected="true"
+                data-hero-tab="music"
+              >
+                🎵 Music Placard
+              </button>
+              <button
+                type="button"
+                class="preview-tab"
+                role="tab"
+                aria-selected="false"
+                data-hero-tab="ai"
+              >
+                🤖 AI Chat Card
+              </button>
+            </div>
+
+            <!-- Preview Panel 1: Music -->
+            <div class="hero-panel is-active" role="tabpanel" data-hero-panel="music">
+              <div class="discord-msg-row">
+                <div class="user-avatar" aria-hidden="true">A</div>
+                <div class="discord-msg-body">
+                  <div class="discord-msg-meta">
+                    <strong>Alex</strong> <span>Today in #music</span>
+                  </div>
+                  <p class="discord-user-text">Faded Alan Walker</p>
+                </div>
+              </div>
+
+              <div class="discord-embed embed--music">
+                <div class="embed-head">
+                  <img src="Thumbnail.png" data-brand-logo alt="Nexus Avatar" class="embed-author-icon" width="18" height="18" />
+                  <span>NEXUS — Now Playing</span>
+                </div>
+                <div class="embed-music-row">
+                  <div class="artwork-tile artwork-tile--sm" aria-hidden="true">
+                    <span>🎵</span>
+                  </div>
+                  <div>
+                    <p class="embed-title">Faded — Alan Walker</p>
+                    <p class="embed-sub">Requested by Alex • Duration 3:32 • Volume 85%</p>
+                  </div>
+                </div>
+                <div class="mini-progress" aria-hidden="true">
+                  <div class="mini-progress__fill" style="width: 58%"></div>
+                </div>
+                <div class="reaction-row" aria-label="Now Playing control reactions illustration">
+                  <span class="reaction-chip">⏯️</span>
+                  <span class="reaction-chip">⏭️</span>
+                  <span class="reaction-chip">⏹️</span>
+                  <span class="reaction-chip">🔁</span>
+                  <span class="reaction-chip">🔀</span>
+                  <span class="reaction-chip">📜</span>
+                  <span class="reaction-chip">🔉</span>
+                  <span class="reaction-chip">🔊</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Preview Panel 2: AI -->
+            <div class="hero-panel" role="tabpanel" data-hero-panel="ai" hidden>
+              <div class="discord-msg-row">
+                <div class="user-avatar user-avatar--alt" aria-hidden="true">M</div>
+                <div class="discord-msg-body">
+                  <div class="discord-msg-meta">
+                    <strong>Maya</strong> <span>Today in #ai-chat</span>
+                  </div>
+                  <p class="discord-user-text">What is Nexus capable of?</p>
+                </div>
+              </div>
+
+              <div class="discord-embed embed--primary">
+                <div class="embed-head">
+                  <img src="Thumbnail.png" data-brand-logo alt="Nexus Avatar" class="embed-author-icon" width="18" height="18" />
+                  <span>🤖 Nexus AI</span>
+                </div>
+                <p class="embed-copy">
+                  I'm your Discord companion for direct-search music &amp; playlists, context-aware AI chat,
+                  automatic rule-based moderation, Truth &amp; Dare games, and optional 1-hour channel cleanup.
+                </p>
+                <p class="embed-foot">Nexus • Part 1/1 • Replies split safely up to 6,000 chars</p>
+              </div>
+            </div>
+
+            <p class="mockup-footnote">Visual interface preview — controls inside the Music &amp; AI sections below are interactive local demos.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features Section -->
+    <section id="features" class="section">
+      <div class="container">
+        <div class="section-head" data-reveal>
+          <span class="section-tag">CAPABILITIES</span>
+          <h2>Everything Your Server Needs in One Bot</h2>
+          <p>
+            Designed for reliability and clean Discord UX — every feature showcased below is
+            built directly into Nexus's modular cog architecture.
+          </p>
+        </div>
+
+        <div class="features-grid">
+          <!-- Feature 1: Music System -->
+          <article class="feature-card glass-card" data-reveal>
+            <div class="feature-icon feature-icon--purple" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M9 18V5l12-2v13"></path>
+                <circle cx="6" cy="18" r="3"></circle>
+                <circle cx="18" cy="16" r="3"></circle>
+              </svg>
+            </div>
+            <h3>Music System</h3>
+            <p class="feature-desc">
+              Your server's personal music experience. Request tracks naturally, control playback,
+              and manage playlists through an interactive music system.
+            </p>
+            <ul class="feature-list">
+              <li>Direct song-name requests without typing <code>play</code></li>
+              <li>Full queue, skip, pause, resume, stop, shuffle &amp; volume (1–100)</li>
+              <li>Song &amp; queue loop modes + 180s idle voice disconnect</li>
+              <li>SQLite named playlists + legacy personal playlists</li>
+              <li>Dedicated per-server music channel + Now Playing placards</li>
+            </ul>
+          </article>
+
+          <!-- Feature 2: AI Chat -->
+          <article class="feature-card glass-card" data-reveal>
+            <div class="feature-icon feature-icon--blue" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 2a4 4 0 0 1 4 4v2a4 4 0 0 1-8 0V6a4 4 0 0 1 4-4z"></path>
+                <path d="M4 14a8 8 0 0 1 16 0v3a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-3z"></path>
+                <circle cx="9.5" cy="14" r="1"></circle>
+                <circle cx="14.5" cy="14" r="1"></circle>
+              </svg>
+            </div>
+            <h3>AI Chat</h3>
+            <p class="feature-desc">
+              Bring intelligent conversations into your Discord community with Nexus AI.
+            </p>
+            <ul class="feature-list">
+              <li>Works via <code>&amp;chat</code> / <code>&amp;ask</code>, <code>@Nexus</code> mentions, or a dedicated AI channel</li>
+              <li>Per-user, per-channel bounded memory (6 turns, 30-min TTL)</li>
+              <li>Long answers split automatically across Nexus AI placards</li>
+              <li>Server staff controls (<code>&amp;ai on/off</code>, <code>&amp;ai channel</code>)</li>
+            </ul>
+          </article>
+
+          <!-- Feature 3: Server Moderation -->
+          <article class="feature-card glass-card" data-reveal>
+            <div class="feature-icon feature-icon--cyan" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 2l8 4v6c0 5.5-3.4 9.7-8 11-4.6-1.3-8-5.5-8-11V6l8-4z"></path>
+                <path d="M9 12l2 2 4-4"></path>
+              </svg>
+            </div>
+            <h3>Server Moderation</h3>
+            <p class="feature-desc">
+              Rule-based automatic filtering paired with explicit moderator tools to keep channels safe without noise.
+            </p>
+            <ul class="feature-list">
+              <li>Auto-filters spam bursts, duplicate messages, invite links, mass mentions &amp; banned words</li>
+              <li>Timestamped SQLite warnings that escalate to native Discord timeouts</li>
+              <li>Privacy-safe moderation audit logs (IDs &amp; actions only, no raw message content)</li>
+              <li><code>&amp;kick</code>, <code>&amp;ban</code>, <code>&amp;unmute</code>, warnings, and role/channel exemptions</li>
+            </ul>
+          </article>
+
+          <!-- Feature 4: Games & Entertainment -->
+          <article class="feature-card glass-card" data-reveal>
+            <div class="feature-icon feature-icon--purple" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="2" y="6" width="20" height="12" rx="4"></rect>
+                <path d="M6 12h4M8 10v4M15 11h.01M18 13h.01"></path>
+              </svg>
+            </div>
+            <h3>Games &amp; Entertainment</h3>
+            <p class="feature-desc">
+              Keep voice calls and text channels lively with Nexus's original ML-powered party game engine.
+            </p>
+            <ul class="feature-list">
+              <li>Markov-chain <code>&amp;truth</code> &amp; <code>&amp;dare</code> prompt generation</li>
+              <li>9 selectable categories: easy, medium, hard, funny, romantic, dark, spicy, cringe, nsfw</li>
+              <li>Strict channel protection: <code>nsfw</code> category gated to NSFW Discord channels</li>
+            </ul>
+          </article>
+
+          <!-- Feature 5: Interactive Interface -->
+          <article class="feature-card glass-card" data-reveal>
+            <div class="feature-icon feature-icon--blue" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="4" width="18" height="16" rx="3"></rect>
+                <path d="M7 9h10M7 13h6M7 17h4"></path>
+              </svg>
+            </div>
+            <h3>Interactive Interface</h3>
+            <p class="feature-desc">
+              A unified, color-coded Nexus embed system designed for effortless server interaction.
+            </p>
+            <ul class="feature-list">
+              <li>Four-page reaction-navigated <code>&amp;help</code> menu (180s timeout, private or <code>--public</code>)</li>
+              <li>Reaction controls directly on Now Playing, Queue, and Playlist cards</li>
+              <li>Per-session locking, VC verification, and automatic stale session cleanup</li>
+            </ul>
+          </article>
+
+          <!-- Feature 6: Smart Message Management -->
+          <article class="feature-card glass-card" data-reveal>
+            <div class="feature-icon feature-icon--cyan" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="9"></circle>
+                <path d="M12 7v5l3 2"></path>
+              </svg>
+            </div>
+            <h3>Smart Message Management</h3>
+            <p class="feature-desc">
+              Built-in automatic 1-hour message cleanup keeps dedicated AI and Music channels clutter-free.
+            </p>
+            <ul class="feature-list">
+              <li>Runs every 5 minutes strictly in configured AI and Music channels</li>
+              <li>Deletes messages older than 60 minutes based on Discord timestamps</li>
+              <li>Preserves pinned messages and never touches unrelated channels</li>
+              <li>Recovers automatically across bot restarts and handles missing perms safely</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- How It Works Section -->
+    <section id="how-it-works" class="section section--tinted">
+      <div class="container">
+        <div class="section-head" data-reveal>
+          <span class="section-tag">GETTING STARTED</span>
+          <h2>Ready in Three Simple Steps</h2>
+          <p>Launch Nexus in minutes using Discord permissions and simple setup commands.</p>
+        </div>
+
+        <div class="steps-grid">
+          <article class="step-card glass-card" data-reveal>
+            <div class="step-number">01</div>
+            <h3>Invite Nexus</h3>
+            <p>
+              Add the bot to your Discord server and grant the required text, voice, and moderation permissions.
+            </p>
+          </article>
+
+          <article class="step-card glass-card" data-reveal>
+            <div class="step-number">02</div>
+            <h3>Configure Your Server</h3>
+            <p>
+              Set your dedicated music channel with <code>&amp;music channel #music</code>, optionally set
+              <code>&amp;ai channel #ai</code> and <code>&amp;automod log #logs</code>.
+            </p>
+          </article>
+
+          <article class="step-card glass-card" data-reveal>
+            <div class="step-number">03</div>
+            <h3>Enjoy the Experience</h3>
+            <p>
+              Type song titles straight into chat, ask Nexus AI questions, trigger Truth &amp; Dare, and let
+              AutoMod protect your community.
+            </p>
+          </article>
+        </div>
+
+        <div class="section-cta" data-reveal>
+          <a
+            href="https://discord.com/oauth2/authorize?client_id=1154773392138969210"
+            data-invite-link
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn btn--primary btn--lg"
+          >
+            Add Nexus to Discord
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Music Showcase Section -->
+    <section id="music" class="section">
+      <div class="container showcase-grid">
+        <div class="showcase-copy" data-reveal>
+          <span class="section-tag">DEDICATED MUSIC EXPERIENCE</span>
+          <h2>Type a Song Name. No <code>play</code> Keyword Required.</h2>
+          <p>
+            Inside your server's dedicated music channel, Nexus automatically detects song queries while
+            still prioritizing prefix-free commands like <code>skip</code>, <code>pause</code>, <code>volume 50</code>,
+            or <code>playlist load</code> — and ignoring normal conversation.
+          </p>
+
+          <div class="query-chips-block">
+            <p class="chips-label">Try clicking a sample plain-text query (local demo):</p>
+            <div class="query-chips" role="group" aria-label="Sample song query demonstrations">
+              <button type="button" class="query-chip is-active" data-demo-query="0">Faded Alan Walker</button>
+              <button type="button" class="query-chip" data-demo-query="1">Blinding Lights</button>
+              <button type="button" class="query-chip" data-demo-query="2">Interstellar Soundtrack</button>
+            </div>
+          </div>
+
+          <div class="feature-callout glass-card">
+            <h3>Named Playlists &amp; Queue Controls</h3>
+            <p>
+              Save active queues permanently to SQLite with <code>playlist save &lt;name&gt;</code>, load with
+              automatic track deduplication, browse long lists across reaction pages, or keep using personal
+              legacy playlists with <code>&amp;play_playlist</code>.
+            </p>
+          </div>
+        </div>
+
+        <!-- Simulated Discord Music Placard -->
+        <div class="showcase-demo" data-reveal>
+          <div id="music-demo-card" class="discord-frame glass-card">
+            <div class="discord-frame__bar">
+              <span class="discord-channel-pill"># music</span>
+              <span class="demo-pill">Website Demo (Not Live)</span>
+            </div>
+
+            <!-- Simulated Request Placard -->
+            <div class="discord-embed embed--music embed--compact">
+              <div class="embed-head">
+                <span>🎵 NEXUS — MUSIC REQUEST</span>
+              </div>
+              <div class="kv-grid">
+                <div><span>Requested Song</span><strong id="demo-request-query">Faded Alan Walker</strong></div>
+                <div><span>Status</span><strong id="demo-playback-status">Playing</strong></div>
+                <div><span>Loop</span><strong id="demo-loop-mode">Off</strong></div>
+                <div><span>Volume</span><strong id="demo-volume-level">85%</strong></div>
+              </div>
+            </div>
+
+            <!-- Simulated Now Playing Placard -->
+            <div class="discord-embed embed--music">
+              <div class="embed-head">
+                <img src="Thumbnail.png" data-brand-logo alt="Nexus Bot Avatar" class="embed-author-icon" width="18" height="18" />
+                <span>Now Playing</span>
+              </div>
+
+              <div class="np-body">
+                <div id="demo-track-art" class="artwork-tile" aria-hidden="true">
+                  <span>🎵</span>
+                </div>
+                <div class="np-meta">
+                  <h3 id="demo-track-title">Faded</h3>
+                  <p id="demo-track-artist">Alan Walker</p>
+                  <p class="np-req">Requested by <strong id="demo-track-requester">Alex</strong></p>
+                </div>
+              </div>
+
+              <div class="progress-wrap">
+                <div class="progress-track" aria-hidden="true">
+                  <div id="demo-progress-fill" class="progress-fill" style="width: 48%"></div>
+                </div>
+                <div class="progress-times">
+                  <span id="demo-time-elapsed">1:42</span>
+                  <span id="demo-time-total">3:32</span>
+                </div>
+              </div>
+
+              <div class="demo-controls" role="group" aria-label="Interactive demonstration playback buttons">
+                <button id="demo-btn-playpause" type="button" class="ctrl-btn" aria-pressed="false">⏯️ Pause</button>
+                <button id="demo-btn-skip" type="button" class="ctrl-btn">⏭️ Skip</button>
+                <button id="demo-btn-loop" type="button" class="ctrl-btn">🔁 Loop</button>
+                <button id="demo-btn-shuffle" type="button" class="ctrl-btn">🔀 Shuffle</button>
+                <button id="demo-btn-queue" type="button" class="ctrl-btn" aria-expanded="false">📜 Queue</button>
+                <button id="demo-btn-voldown" type="button" class="ctrl-btn" aria-label="Decrease demo volume">🔉 -10%</button>
+                <button id="demo-btn-volup" type="button" class="ctrl-btn" aria-label="Increase demo volume">🔊 +10%</button>
+              </div>
+
+              <div id="demo-queue-drawer" class="queue-drawer" hidden>
+                <p class="queue-drawer__title">Up Next (Demo Queue):</p>
+                <ol id="demo-queue-list" class="queue-list"></ol>
+              </div>
+
+              <p id="demo-request-note" class="embed-foot">Interactive UI demonstration only — reactions control the real bot inside Discord.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- AI Showcase Section -->
+    <section id="ai" class="section section--tinted">
+      <div class="container showcase-grid showcase-grid--reverse">
+        <div class="showcase-demo" data-reveal>
+          <div class="discord-frame glass-card">
+            <div class="discord-frame__bar">
+              <span class="discord-channel-pill"># ai-chat</span>
+              <span class="demo-pill">Visual Demonstration — Not Live AI</span>
+            </div>
+
+            <div class="discord-msg-row">
+              <div class="user-avatar" aria-hidden="true">U</div>
+              <div class="discord-msg-body">
+                <div class="discord-msg-meta">
+                  <strong>Server Member</strong> <span>Illustrative Example</span>
+                </div>
+                <p id="ai-demo-user-text" class="discord-user-text">What is Nexus capable of?</p>
+              </div>
+            </div>
+
+            <div class="discord-embed embed--primary">
+              <div class="embed-head">
+                <img src="Thumbnail.png" data-brand-logo alt="Nexus AI Icon" class="embed-author-icon" width="18" height="18" />
+                <span>🤖 Nexus AI</span>
+              </div>
+              <p id="ai-demo-reply-text" class="embed-copy">
+                I'm your Discord companion for music, intelligent conversations, moderation, games, and server utilities.
+              </p>
+              <p id="ai-demo-footer-text" class="embed-foot">
+                Part 1/1 • Reply split safely without truncation • Public channel response
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="showcase-copy" data-reveal>
+          <span class="section-tag">NEXUS AI ASSISTANT</span>
+          <h2>Smart, Privacy-Minded Discord Conversations</h2>
+          <p>
+            Nexus keeps AI opt-in per server (disabled by default). Once enabled by staff, chat using
+            <code>&amp;chat</code>, <code>&amp;ask</code>, an actual <code>@Nexus</code> mention, or natural messages in
+            an administrator-selected AI channel.
+          </p>
+
+          <ul class="detail-bullets">
+            <li>No silent background history scraping — only explicit requests reach the AI provider.</li>
+            <li>Context isolated per server, channel, and user (up to 6 turns, 30-minute auto-expiry).</li>
+            <li>Long answers split automatically across Nexus AI embeds with mentions safely disabled.</li>
+          </ul>
+
+          <div class="query-chips-block">
+            <p class="chips-label">Switch illustrative AI prompt preview:</p>
+            <div class="query-chips">
+              <button type="button" class="query-chip is-active" data-ai-scenario="capabilities">
+                What is Nexus capable of?
+              </button>
+              <button type="button" class="query-chip" data-ai-scenario="music">
+                Direct music search
+              </button>
+              <button type="button" class="query-chip" data-ai-scenario="cleanup">
+                1-hour channel cleanup
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Commands & Documentation Section -->
+    <section id="commands" class="section">
+      <div class="container">
+        <div class="section-head" data-reveal>
+          <span class="section-tag">DOCUMENTATION</span>
+          <h2>Verified Commands &amp; Interactive Help</h2>
+          <p>
+            Default command prefix is <code>&amp;</code>. Inside a server's dedicated music channel, supported
+            music controls and playlist commands work without any prefix — and plain song queries auto-play.
+          </p>
+        </div>
+
+        <!-- 4-Page Help Interactive Preview -->
+        <div class="help-preview glass-card" data-reveal>
+          <div class="help-preview__meta">
+            <div>
+              <span id="help-page-badge" class="badge badge--mode">Page 1/4</span>
+              <h3 id="help-page-title">General Commands</h3>
+              <p id="help-page-intro">Core utilities and interactive discovery across your Discord server.</p>
+            </div>
+            <div class="help-preview__controls" role="group" aria-label="4-page help menu navigation demo">
+              <button id="help-prev-btn" type="button" class="ctrl-btn" aria-label="Previous help page">⬅️</button>
+              <button id="help-home-btn" type="button" class="ctrl-btn" aria-label="Home help page">🏠</button>
+              <button id="help-next-btn" type="button" class="ctrl-btn" aria-label="Next help page">➡️</button>
+              <button type="button" class="query-chip is-active" data-help-page="1">Page 1</button>
+              <button type="button" class="query-chip" data-help-page="2">Page 2</button>
+              <button type="button" class="query-chip" data-help-page="3">Page 3</button>
+              <button type="button" class="query-chip" data-help-page="4">Page 4</button>
+            </div>
+          </div>
+          <ul id="help-page-list" class="help-preview__list"></ul>
+        </div>
+
+        <!-- Command Filter Bar -->
+        <div class="commands-toolbar" data-reveal>
+          <div class="command-tabs" role="tablist" aria-label="Filter commands by category">
+            <button type="button" class="cmd-tab is-active" role="tab" aria-selected="true" data-cmd-category="all">All</button>
+            <button type="button" class="cmd-tab" role="tab" aria-selected="false" data-cmd-category="general">General</button>
+            <button type="button" class="cmd-tab" role="tab" aria-selected="false" data-cmd-category="ai">AI</button>
+            <button type="button" class="cmd-tab" role="tab" aria-selected="false" data-cmd-category="music">Music</button>
+            <button type="button" class="cmd-tab" role="tab" aria-selected="false" data-cmd-category="playlists">Playlists</button>
+            <button type="button" class="cmd-tab" role="tab" aria-selected="false" data-cmd-category="moderation">Moderation</button>
+            <button type="button" class="cmd-tab" role="tab" aria-selected="false" data-cmd-category="games">Games</button>
+            <button type="button" class="cmd-tab" role="tab" aria-selected="false" data-cmd-category="administration">Administration</button>
+          </div>
+
+          <label class="search-field" for="command-search">
+            <span class="sr-only">Search commands</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"></circle>
+              <path d="M21 21l-4.35-4.35"></path>
+            </svg>
+            <input
+              id="command-search"
+              type="search"
+              placeholder="Filter commands, e.g. playlist, volume, automod..."
+              autocomplete="off"
+            />
+          </label>
+        </div>
+
+        <p id="commands-count" class="commands-count"></p>
+        <div id="commands-grid" class="commands-grid" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- FAQ Section -->
+    <section id="faq" class="section section--tinted">
+      <div class="container container--narrow">
+        <div class="section-head" data-reveal>
+          <span class="section-tag">ANSWERS &amp; DETAILS</span>
+          <h2>Frequently Asked Questions</h2>
+          <p>Accurate answers aligned directly with Nexus's Discord implementation.</p>
+        </div>
+
+        <div class="faq-list" data-reveal>
+          <article class="faq-item">
+            <button type="button" class="faq-trigger" aria-expanded="false">
+              <span>1. What is Nexus?</span>
+              <span class="faq-chevron" aria-hidden="true">+</span>
+            </button>
+            <div class="faq-panel" hidden>
+              <p>
+                Nexus is a multifunctional Discord bot combining a YouTube/audio music player with direct song-name
+                search and SQLite playlists, an AI chat assistant, rule-based automatic moderation, Markov-chain ML
+                Truth &amp; Dare games, a 4-page interactive help menu, and optional 1-hour cleanup for AI &amp; Music channels.
+              </p>
+            </div>
+          </article>
+
+          <article class="faq-item">
+            <button type="button" class="faq-trigger" aria-expanded="false">
+              <span>2. How do I invite Nexus?</span>
+              <span class="faq-chevron" aria-hidden="true">+</span>
+            </button>
+            <div class="faq-panel" hidden>
+              <p>
+                Click any <strong>Add to Discord</strong> button on this page to open the Discord OAuth2 authorization
+                flow, select your server, and confirm the requested permissions. Bot admins should also keep Message
+                Content Intent and Server Members Intent enabled in the Developer Portal when self-hosting.
+              </p>
+            </div>
+          </article>
+
+          <article class="faq-item">
+            <button type="button" class="faq-trigger" aria-expanded="false">
+              <span>3. How do I use the music system?</span>
+              <span class="faq-chevron" aria-hidden="true">+</span>
+            </button>
+            <div class="faq-panel" hidden>
+              <p>
+                Once an administrator designates a music channel with <code>&amp;music channel #channel</code>, join a voice
+                channel and send song names or commands like <code>skip</code>, <code>pause</code>, <code>resume</code>,
+                <code>stop</code>, <code>queue</code>, <code>nowplaying</code>, <code>volume 50</code>, <code>shuffle</code>,
+                or <code>loop song</code> directly without prefixes — or use the reaction buttons on the Now Playing placard.
+              </p>
+            </div>
+          </article>
+
+          <article class="faq-item">
+            <button type="button" class="faq-trigger" aria-expanded="false">
+              <span>4. Can I request music without typing play?</span>
+              <span class="faq-chevron" aria-hidden="true">+</span>
+            </button>
+            <div class="faq-panel" hidden>
+              <p>
+                Yes. Inside your configured music channel, typing a track query like <code>Faded Alan Walker</code>,
+                <code>Blinding Lights</code>, or <code>Interstellar Soundtrack</code> automatically searches and queues
+                the track, showing a <strong>NEXUS — MUSIC REQUEST</strong> placard. Ordinary conversations (such as
+                <code>how are you?</code> or <code>hello everyone</code>) are ignored cleanly, and <code>play &lt;song&gt;</code>
+                / <code>&amp;play &lt;song&gt;</code> remain available anytime as fallbacks.
+              </p>
+            </div>
+          </article>
+
+          <article class="faq-item">
+            <button type="button" class="faq-trigger" aria-expanded="false">
+              <span>5. How do I configure a dedicated music channel?</span>
+              <span class="faq-chevron" aria-hidden="true">+</span>
+            </button>
+            <div class="faq-panel" hidden>
+              <p>
+                A member with <strong>Manage Server</strong> or <strong>Administrator</strong> permission runs
+                <code>&amp;music channel #channel</code> in Discord. Use <code>&amp;music</code> to inspect the current
+                setting or <code>&amp;music off</code> to clear it. Messages older than 1 hour in that channel are also
+                cleaned up automatically (preserving pinned messages).
+              </p>
+            </div>
+          </article>
+
+          <article class="faq-item">
+            <button type="button" class="faq-trigger" aria-expanded="false">
+              <span>6. How do playlists work?</span>
+              <span class="faq-chevron" aria-hidden="true">+</span>
+            </button>
+            <div class="faq-panel" hidden>
+              <p>
+                Nexus stores server-scoped named playlists in SQLite (supporting up to 100 playlists per server and 200 tracks
+                each): <code>playlist create</code>, <code>playlist save</code>, <code>playlist load [--replace]</code> (with
+                duplicate prevention), <code>playlist add</code>, <code>playlist remove</code>, paginated <code>playlist show</code>,
+                <code>playlist list</code>, and <code>playlist delete</code>. Legacy personal commands such as
+                <code>&amp;create_playlist</code> and <code>&amp;play_playlist</code> are also preserved.
+              </p>
+            </div>
+          </article>
+
+          <article class="faq-item">
+            <button type="button" class="faq-trigger" aria-expanded="false">
+              <span>7. How do I access AI features?</span>
+              <span class="faq-chevron" aria-hidden="true">+</span>
+            </button>
+            <div class="faq-panel" hidden>
+              <p>
+                AI chat is disabled per server by default. A moderator with <strong>Administrator</strong> or
+                <strong>Manage Messages</strong> enables it with <code>&amp;ai on</code> and can optionally dedicate a
+                channel with <code>&amp;ai channel #ai-chat</code>. Users can run <code>&amp;chat &lt;question&gt;</code>,
+                <code>&amp;ask &lt;question&gt;</code>, mention <code>@Nexus</code>, or type directly inside the configured AI channel.
+              </p>
+            </div>
+          </article>
+
+          <article class="faq-item">
+            <button type="button" class="faq-trigger" aria-expanded="false">
+              <span>8. What permissions does Nexus require?</span>
+              <span class="faq-chevron" aria-hidden="true">+</span>
+            </button>
+            <div class="faq-panel" hidden>
+              <p>
+                <strong>Core &amp; AI:</strong> View Channels, Send Messages, Embed Links, Add Reactions (plus Send Messages in
+                Threads if active there). <strong>Music:</strong> Connect and Speak in voice channels.
+                <strong>Moderation &amp; 1-Hour Cleanup:</strong> Manage Messages, Read Message History, Moderate Members
+                (for timeouts/<code>&amp;unmute</code>), Kick Members, Ban Members, and View Audit Log. Place Nexus's role
+                above regular members it moderates.
+              </p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <a href="#home" class="brand">
+          <img src="Thumbnail.png" data-brand-logo alt="Nexus Logo" class="brand__logo" width="36" height="36" />
+          <span class="brand__text">
+            <span class="brand__name">NEXUS</span>
+            <span class="brand__tag">DISCORD BOT</span>
+          </span>
+        </a>
+        <p>
+          All-in-one Discord companion built with Python &amp; discord.py for music, AI conversations,
+          moderation, games, and server utilities.
+        </p>
+      </div>
+
+      <div class="footer-col">
+        <h3>Navigation</h3>
+        <ul>
+          <li><a href="#home">Home</a></li>
+          <li><a href="#features">Features</a></li>
+          <li><a href="#music">Music Demo</a></li>
+          <li><a href="#ai">AI Demo</a></li>
+          <li><a href="#commands">Commands</a></li>
+          <li><a href="#faq">FAQ</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h3>Resources &amp; Links</h3>
+        <ul>
+          <li>
+            <a
+              href="https://discord.com/oauth2/authorize?client_id=1154773392138969210"
+              data-invite-link
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Invite to Discord
+            </a>
+          </li>
+          <li>
+            <a
+              href="https://forms.gle/3t1G1gD6ZY8QPMrc9"
+              data-suggest-link
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Submit Feature Suggestion
+            </a>
+          </li>
+          <li><a data-support-link>Support Server</a></li>
+          <li><a data-github-link>GitHub Repository</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="container footer-bottom">
+      <p>&copy; 2026 NexusBot &bull; Built by Kartik Passricha</p>
+      <p class="footer-note">Configure OAuth permissions, support URL, and GitHub link in <code>script.js</code>.</p>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>

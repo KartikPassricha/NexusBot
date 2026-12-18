@@ -1,0 +1,5 @@
+discord.py[voice]>=2.4,<3
+aiohttp>=3.9,<4
+python-dotenv>=1,<2
+markovify>=0.9,<1
+yt-dlp>=2024.1.1
