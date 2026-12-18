@@ -305,14 +305,15 @@ def build_help_page(page: int, *, bot=None, requester=None) -> discord.Embed:
         inline=False,
     )
     embed.add_field(
-        name='⚙️ AutoMod & Server Admin (Manage Server)',
+        name='⚙️ AutoMod & Server Admin (Manage Server / Admin)',
         value=(
             '**`&automod`** — View settings • **`&automod on/off`** — Toggle AutoMod.\n'
             '**`&automod set <setting> <value>`** — Configure rules/thresholds.\n'
             '**`&automod log [#channel]`** — Set or disable audit log channel.\n'
             '**`&automod ignorechannel #channel`** / **`&automod ignorerole @role`** — Toggle exemptions.\n'
             '**`&add_banned_word <words...>`** / **`&remove_banned_word <words...>`** — Manage blocked words.\n'
-            '**`&music`** / **`&music channel [#channel]`** / **`&music off`** — Configure music channel.'
+            '**`&music`** / **`&music channel [#channel]`** / **`&music off`** — Configure music channel.\n'
+            '**`&clear_chat`** *(Administrator)* — Clear non-pinned messages in configured AI/music cleanup channel.'
         ),
         inline=False,
     )

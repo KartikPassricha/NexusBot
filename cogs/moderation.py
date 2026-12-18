@@ -12,6 +12,7 @@ from services.embeds import (
     success_placard,
     warning_placard,
 )
+from services.message_cleanup import MessageCleanupService, missing_cleanup_permissions
 from services.rules import RuleEngine, normalize
 
 log = logging.getLogger('nexus.moderation')
@@ -22,6 +23,96 @@ INT_SETTINGS = {
     'mention_limit': (2,50), 'warn_limit': (2,20),
     'warn_hours': (1,168), 'timeout_minutes': (1,40320),
 }
+CLEAR_CHAT_CONFIRM_TIMEOUT = 30.0
+CLEAR_CHAT_NOTICE_TTL = 10.0
+
+
+class ClearChatConfirmView(discord.ui.View):
+    """Administrator-only confirmation buttons for clearing a configured channel."""
+
+    def __init__(
+        self,
+        *,
+        initiator_id: int,
+        channel_id: int,
+        bot=None,
+        timeout: float = CLEAR_CHAT_CONFIRM_TIMEOUT,
+    ):
+        super().__init__(timeout=timeout)
+        self.initiator_id = initiator_id
+        self.channel_id = channel_id
+        self.bot = bot
+        self.confirmed: bool | None = None
+        self.message = None
+
+    async def interaction_check(self, interaction: discord.Interaction) -> bool:
+        user = getattr(interaction, 'user', None)
+        perms = getattr(user, 'guild_permissions', None)
+        is_initiator = user is not None and user.id == self.initiator_id
+        is_admin = perms is None or bool(getattr(perms, 'administrator', False))
+        if is_initiator and is_admin:
+            return True
+        try:
+            await interaction.response.send_message(
+                'Only the administrator who initiated `&clear_chat` can confirm or cancel.',
+                ephemeral=True,
+            )
+        except (discord.HTTPException, AttributeError):
+            pass
+        return False
+
+    def _disable_all(self):
+        for child in self.children:
+            child.disabled = True
+
+    @discord.ui.button(label='Confirm', style=discord.ButtonStyle.danger, emoji='🗑️')
+    async def confirm_button(self, interaction: discord.Interaction, button: discord.ui.Button):
+        if self.confirmed is not None:
+            return
+        self.confirmed = True
+        self._disable_all()
+        working = info_placard(
+            '🧹 Clearing Chat...',
+            f'Deleting eligible non-pinned messages in <#{self.channel_id}>...',
+            bot=self.bot,
+        )
+        try:
+            await interaction.response.edit_message(embed=working, view=self)
+        except (discord.HTTPException, AttributeError):
+            pass
+        self.stop()
+
+    @discord.ui.button(label='Cancel', style=discord.ButtonStyle.secondary, emoji='✖️')
+    async def cancel_button(self, interaction: discord.Interaction, button: discord.ui.Button):
+        if self.confirmed is not None:
+            return
+        self.confirmed = False
+        self._disable_all()
+        cancelled = info_placard(
+            '✖️ Clear Chat Cancelled',
+            f'No messages were deleted in <#{self.channel_id}>.',
+            bot=self.bot,
+        )
+        try:
+            await interaction.response.edit_message(embed=cancelled, view=self)
+        except (discord.HTTPException, AttributeError):
+            pass
+        self.stop()
+
+    async def on_timeout(self):
+        if self.confirmed is not None:
+            return
+        self._disable_all()
+        if self.message is not None and hasattr(self.message, 'edit'):
+            timed_out = warning_placard(
+                '⏱️ Clear Chat Cancelled',
+                'Confirmation timed out after 30 seconds. No messages were deleted.',
+                bot=self.bot,
+            )
+            try:
+                await self.message.edit(embed=timed_out, view=self)
+            except (discord.NotFound, discord.Forbidden, discord.HTTPException):
+                pass
 
 class AutoModeration(commands.Cog):
     def __init__(self, bot):
@@ -33,10 +124,16 @@ class AutoModeration(commands.Cog):
     async def cog_check(self, ctx):
         if ctx.guild is None:
             return False
-        # Kick/ban have their own user and bot permission decorators below.
-        if getattr(getattr(ctx, 'command', None), 'name', None) in {'kick', 'ban'}:
+        # Kick/ban/clear_chat enforce their own specific guild permissions.
+        if getattr(getattr(ctx, 'command', None), 'name', None) in {'kick', 'ban', 'clear_chat'}:
             return True
         return ctx.author.guild_permissions.manage_guild
+
+    def _get_cleanup_service(self) -> MessageCleanupService:
+        svc = getattr(self.bot, 'message_cleanup', None)
+        if svc is None:
+            svc = MessageCleanupService(self.bot)
+        return svc
 
     async def emit(self, channel, text='', *, embed=None, **kwargs):
         try:
@@ -445,6 +542,139 @@ class AutoModeration(commands.Cog):
             bot=self.bot,
             requester=ctx.author,
         ))
+
+    @commands.command(name='clear_chat')
+    @commands.guild_only()
+    @commands.has_guild_permissions(administrator=True)
+    async def clear_chat(self, ctx):
+        """Clear non-pinned messages in a configured AI or music auto-cleanup channel."""
+        if ctx.guild is None:
+            return
+        perms = getattr(ctx.author, 'guild_permissions', None)
+        if not getattr(perms, 'administrator', False):
+            return await ctx.send(embed=error_placard(
+                'Permission Denied',
+                'Only users with the Discord **Administrator** permission can run `&clear_chat`.',
+                bot=self.bot,
+            ))
+
+        cleanup = self._get_cleanup_service()
+        cfg = self.store.settings(ctx.guild.id)
+        targets = cleanup._collect_guild_targets(ctx.guild, cfg)
+        if not targets:
+            return await ctx.send(embed=warning_placard(
+                '⚠️ No Cleanup Channel Configured',
+                'No AI or music channel is currently configured for 1-hour auto-cleanup in this server.\n'
+                'Configure one first with `&ai channel #channel` or `&music channel #channel`.',
+                bot=self.bot,
+            ))
+
+        if ctx.channel.id not in targets:
+            mentions = []
+            for cid in targets:
+                ch = ctx.guild.get_channel(cid) if hasattr(ctx.guild, 'get_channel') else None
+                mentions.append(ch.mention if ch is not None else f'<#{cid}>')
+            return await ctx.send(embed=warning_placard(
+                '⚠️ Restricted Channel',
+                f'`&clear_chat` can only be run inside a configured cleanup channel: {", ".join(mentions)}.',
+                bot=self.bot,
+            ))
+
+        missing = missing_cleanup_permissions(ctx.guild, ctx.channel)
+        if missing:
+            return await ctx.send(embed=error_placard(
+                '🚫 Missing Bot Permissions',
+                f'Cannot clear {ctx.channel.mention}. Missing required permission(s): **{", ".join(missing)}**.',
+                bot=self.bot,
+            ))
+
+        cmd_msg_id = getattr(getattr(ctx, 'message', None), 'id', None)
+        exclude_preview = {cmd_msg_id} if cmd_msg_id is not None else set()
+        eligible_count, pinned_count, count_ok = await cleanup.count_eligible_messages(
+            ctx.channel,
+            exclude_ids=exclude_preview,
+        )
+
+        label = targets[ctx.channel.id]
+        if count_ok:
+            prompt_desc = (
+                f'This will delete **{eligible_count}** eligible message(s) in {ctx.channel.mention} '
+                f'({label} channel), including user messages, bot responses, and embeds.\n'
+                f'**{pinned_count}** pinned message(s) will be preserved.'
+            )
+        else:
+            prompt_desc = (
+                f'Unable to pre-count messages in {ctx.channel.mention}, but confirming will delete all '
+                f'non-pinned messages while preserving pinned messages.'
+            )
+
+        prompt_embed = warning_placard(
+            '⚠️ Confirm Clear Chat',
+            prompt_desc,
+            bot=self.bot,
+            requester=ctx.author,
+            footer_text='Only you can confirm or cancel • Auto-cancels in 30 seconds',
+        )
+        view = ClearChatConfirmView(
+            initiator_id=ctx.author.id,
+            channel_id=ctx.channel.id,
+            bot=self.bot,
+            timeout=CLEAR_CHAT_CONFIRM_TIMEOUT,
+        )
+        prompt_msg = await ctx.send(embed=prompt_embed, view=view)
+        view.message = prompt_msg
+        await view.wait()
+
+        if view.confirmed is not True:
+            return
+
+        prompt_id = getattr(prompt_msg, 'id', None)
+        exclude_purge = {prompt_id} if prompt_id is not None else None
+        result = await cleanup.clear_channel(
+            ctx.guild,
+            ctx.channel,
+            label,
+            cfg=cfg,
+            exclude_ids=exclude_purge,
+        )
+
+        if prompt_msg is not None and hasattr(prompt_msg, 'delete'):
+            try:
+                await prompt_msg.delete()
+            except (discord.NotFound, discord.Forbidden, discord.HTTPException):
+                pass
+
+        if result.status == 'ok':
+            summary = success_placard(
+                '🧹 Channel Cleared',
+                (
+                    f'Cleared **{result.deleted}** message(s) in {ctx.channel.mention}.\n'
+                    f'Preserved **{result.preserved_pinned}** pinned message(s).'
+                ),
+                bot=self.bot,
+                requester=ctx.author,
+                footer_text='This confirmation deletes in 10 seconds',
+            )
+            await ctx.send(embed=summary, delete_after=CLEAR_CHAT_NOTICE_TTL)
+        elif result.status == 'missing_permissions':
+            missing_list = ', '.join(result.missing_permissions) if result.missing_permissions else 'Manage Messages / Read Message History'
+            await ctx.send(embed=error_placard(
+                '🚫 Cleanup Stopped — Missing Permissions',
+                (
+                    f'Deleted **{result.deleted}** message(s) before missing required permission(s): '
+                    f'**{missing_list}**. Preserved **{result.preserved_pinned}** pinned message(s).'
+                ),
+                bot=self.bot,
+            ))
+        else:
+            await ctx.send(embed=warning_placard(
+                '⚠️ Partial Cleanup Completed',
+                (
+                    f'Deleted **{result.deleted}** message(s) and preserved **{result.preserved_pinned}** '
+                    f'pinned message(s), but encountered a Discord API error.'
+                ),
+                bot=self.bot,
+            ))
 
 async def setup(bot):
     await bot.add_cog(AutoModeration(bot))

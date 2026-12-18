@@ -332,6 +332,14 @@ const COMMAND_CATALOG = [
     permission: 'Manage Server',
     description: 'Manage per-server Unicode-normalized blocked words and phrases (up to 500 entries).',
   },
+  {
+    name: '&clear_chat',
+    syntax: '&clear_chat',
+    category: 'administration',
+    mode: 'Prefix (&)',
+    permission: 'Administrator Only',
+    description: 'Confirm and clear non-pinned messages in a configured 1-hour auto-cleanup AI or music channel.',
+  },
 ];
 
 const HELP_PAGES = {
@@ -380,6 +388,7 @@ const HELP_PAGES = {
       '`&automod` / `on` / `off` / `set` / `log` / `ignorechannel` / `ignorerole` — AutoMod setup',
       '`&add_banned_word` / `&remove_banned_word` — Blocked word list management',
       '`&music` / `&music channel [#ch]` / `&music off` — Configure dedicated music channel',
+      '`&clear_chat` *(Administrator)* — Clear non-pinned messages in configured AI/music channel',
       '`&truth [category]` / `&dare [category]` — 9 categories including channel-gated `nsfw`',
     ],
   },

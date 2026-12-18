@@ -223,6 +223,58 @@ class MessageCleanupService:
                 await asyncio.sleep(self.single_delay)
         return deleted, None
 
+    async def count_eligible_messages(
+        self,
+        channel,
+        *,
+        exclude_ids: set[int] | None = None,
+    ) -> tuple[int, int, bool]:
+        """Count non-pinned deletable messages currently in channel.
+
+        Returns (eligible_count, preserved_pinned_count, scan_succeeded).
+        """
+        if channel is None or not hasattr(channel, 'history'):
+            return 0, 0, False
+        excluded = exclude_ids or set()
+        eligible = 0
+        pinned = 0
+        try:
+            async for msg in channel.history(limit=None, oldest_first=False):
+                if getattr(msg, 'id', None) in excluded:
+                    continue
+                if getattr(msg, 'pinned', False):
+                    pinned += 1
+                    continue
+                msg_type = getattr(msg, 'type', None)
+                if msg_type is not None and hasattr(msg_type, 'is_deletable') and not msg_type.is_deletable():
+                    continue
+                eligible += 1
+            return eligible, pinned, True
+        except (discord.Forbidden, discord.NotFound, discord.HTTPException):
+            return eligible, pinned, False
+
+    async def clear_channel(
+        self,
+        guild,
+        channel,
+        label: str,
+        *,
+        cfg: dict | None = None,
+        now: datetime | None = None,
+        exclude_ids: set[int] | None = None,
+    ) -> ChannelCleanupResult:
+        """Delete all non-pinned eligible messages (including <1h and >14d) in channel."""
+        async with self._pass_lock:
+            return await self.clean_channel(
+                guild,
+                channel,
+                label,
+                cfg=cfg,
+                now=now,
+                delete_all=True,
+                exclude_ids=exclude_ids,
+            )
+
     async def clean_channel(
         self,
         guild,
@@ -231,8 +283,10 @@ class MessageCleanupService:
         *,
         cfg: dict | None = None,
         now: datetime | None = None,
+        delete_all: bool = False,
+        exclude_ids: set[int] | None = None,
     ) -> ChannelCleanupResult:
-        """Delete non-pinned messages older than retention period in one channel."""
+        """Delete non-pinned eligible messages in one channel."""
         channel_id = getattr(channel, 'id', 0)
         if channel is None:
             return ChannelCleanupResult(guild.id, channel_id, label, 'missing')
@@ -257,8 +311,10 @@ class MessageCleanupService:
             )
 
         current_utc = _ensure_utc(now if now is not None else discord.utils.utcnow())
-        retention_cutoff = current_utc - self.retention
+        retention_cutoff = None if delete_all else (current_utc - self.retention)
         bulk_cutoff = current_utc - BULK_DELETE_WINDOW
+        excluded = exclude_ids or set()
+        single_limit = None if delete_all else self.max_single_deletes_per_pass
 
         deleted = 0
         preserved_pinned = 0
@@ -266,12 +322,17 @@ class MessageCleanupService:
         single_deletes = 0
 
         try:
-            async for msg in channel.history(limit=None, before=retention_cutoff, oldest_first=False):
+            history_kwargs = {'limit': None, 'oldest_first': False}
+            if retention_cutoff is not None:
+                history_kwargs['before'] = retention_cutoff
+            async for msg in channel.history(**history_kwargs):
+                if getattr(msg, 'id', None) in excluded:
+                    continue
                 created_at = getattr(msg, 'created_at', None)
                 if created_at is None:
                     continue
                 created_utc = _ensure_utc(created_at)
-                if created_utc > retention_cutoff:
+                if retention_cutoff is not None and created_utc > retention_cutoff:
                     continue
                 if getattr(msg, 'pinned', False):
                     preserved_pinned += 1
@@ -325,7 +386,7 @@ class MessageCleanupService:
                             return ChannelCleanupResult(
                                 guild.id, channel_id, label, 'api_error', deleted, preserved_pinned
                             )
-                    if single_deletes >= self.max_single_deletes_per_pass:
+                    if single_limit is not None and single_deletes >= single_limit:
                         log.info(
                             'Cleanup deferred remaining >14d messages in guild=%s channel=%s (%s) to next pass',
                             guild.id,
